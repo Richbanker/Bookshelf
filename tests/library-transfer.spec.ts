@@ -175,6 +175,13 @@ const invalidFiles = [
     description: 'an unsupported file version',
     contents: JSON.stringify({ version: 2, books: [sourceBooks[0]] }),
   },
+  {
+    description: 'a timestamp on a nonexistent calendar day',
+    contents: JSON.stringify({
+      version: 1,
+      books: [sourceBooks[0], { ...sourceBooks[1], addedAt: '2025-02-29T12:00:00+03:00' }],
+    }),
+  },
 ];
 
 for (const { description, contents } of invalidFiles) {

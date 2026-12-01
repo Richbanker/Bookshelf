@@ -25,6 +25,18 @@ function isLibraryLink(value: unknown): value is string {
   }
 }
 
+function isLibraryDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(value)) {
+    return false;
+  }
+
+  const datePart = value.slice(0, 10);
+  const calendarDate = new Date(`${datePart}T00:00:00Z`);
+  return Number.isFinite(calendarDate.getTime())
+    && calendarDate.toISOString().slice(0, 10) === datePart
+    && Number.isFinite(Date.parse(value));
+}
+
 function parseBook(value: unknown, index: number): BookWithStatus {
   const invalidField = (field: string) => new Error(`Запись №${index + 1}: недопустимое поле «${field}».`);
   if (!isRecord(value)) throw new Error(`Запись №${index + 1} должна быть объектом.`);
@@ -33,9 +45,7 @@ function parseBook(value: unknown, index: number): BookWithStatus {
   if (typeof id !== 'string' || !/^(?:[a-z0-9_-]+|openlibrary:OL[0-9]+W)$/i.test(id)) throw invalidField('id');
   if (typeof title !== 'string' || !title.trim()) throw invalidField('title');
   if (status !== 'favorite' && status !== 'read' && status !== 'want-to-read' && status !== null) throw invalidField('status');
-  if (typeof addedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(addedAt) || !Number.isFinite(Date.parse(addedAt))) {
-    throw invalidField('addedAt');
-  }
+  if (!isLibraryDate(addedAt)) throw invalidField('addedAt');
 
   const book: BookWithStatus = { id, title, status, addedAt };
 
