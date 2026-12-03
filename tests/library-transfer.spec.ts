@@ -164,6 +164,18 @@ test('exports and restores a complete library across browser origins without dup
 
 const invalidFiles = [
   {
+    description: 'duplicate ids in a single file even when statuses match',
+    contents: JSON.stringify({ version: 1, books: [sourceBooks[0], { ...sourceBooks[0] }] }),
+  },
+  {
+    description: 'a fractional page count after a valid book',
+    contents: JSON.stringify({ version: 1, books: [sourceBooks[0], { ...sourceBooks[1], pageCount: 1.5 }] }),
+  },
+  {
+    description: 'an invalid rating after a valid book',
+    contents: JSON.stringify({ version: 1, books: [sourceBooks[0], { ...sourceBooks[1], averageRating: 6 }] }),
+  },
+  {
     description: 'malformed JSON',
     contents: '{"version": 1, "books": [',
   },
