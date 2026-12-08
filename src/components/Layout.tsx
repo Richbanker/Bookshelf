@@ -72,14 +72,26 @@ function Header() {
             })}
           </nav>
 
-          <Link
-            to="/library-transfer"
-            aria-current={location.pathname === '/library-transfer' ? 'page' : undefined}
-            className="rounded-lg px-2 py-3 text-sm font-medium text-blue-700 hover:bg-blue-50 md:hidden"
-          >
-            Перенос библиотеки
-          </Link>
         </div>
+        <nav aria-label="Мобильная навигация" className="flex md:hidden gap-2 overflow-x-auto pb-3">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = location.pathname === item.path;
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex shrink-0 items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium ${
+                  isActive ? 'bg-blue-600 text-white' : 'text-slate-700 bg-slate-100'
+                }`}
+              >
+                <Icon size={16} aria-hidden="true" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </header>
   );
