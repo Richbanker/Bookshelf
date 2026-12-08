@@ -34,7 +34,8 @@ export async function searchBooks(query: string, page: number = 1, maxResults: n
   }
 
   try {
-    const startIndex = (page - 1) * maxResults;
+    const safePage = Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1;
+    const startIndex = (safePage - 1) * maxResults;
     const encodedQuery = encodeURIComponent(query);
     const url = `${GOOGLE_BOOKS_API_BASE}/volumes?q=${encodedQuery}&startIndex=${startIndex}&maxResults=${maxResults}&orderBy=relevance`;
 
@@ -68,17 +69,17 @@ export async function searchBooks(query: string, page: number = 1, maxResults: n
     };
   } catch (error) {
     console.error('Error searching books:', error);
-    const response = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&page=${page}&limit=${maxResults}`, { signal: AbortSignal.timeout(10000) });
+    const response = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&page=${Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1}&limit=${maxResults}`, { signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error('Failed to search books');
     const data = await response.json();
-    return { books: data.docs.map((item: { key: string; title: string; author_name?: string[]; cover_i?: number; first_publish_year?: number }) => ({
+    return { books: (data.docs ?? []).map((item: { key: string; title: string; author_name?: string[]; cover_i?: number; first_publish_year?: number }) => ({
       id: `openlibrary:${item.key.split('/').pop()}`,
       title: item.title,
       authors: item.author_name,
       imageUrl: item.cover_i ? `https://covers.openlibrary.org/b/id/${item.cover_i}-M.jpg` : undefined,
       publishedDate: item.first_publish_year?.toString(),
       infoLink: `https://openlibrary.org${item.key}`,
-    })), totalItems: data.numFound };
+    })), totalItems: data.numFound ?? data.num_found ?? 0 };
   }
 }
 
@@ -95,7 +96,7 @@ export async function getBookDetails(bookId: string): Promise<Book> {
   }
   try {
     const url = `${GOOGLE_BOOKS_API_BASE}/volumes/${bookId}`;
-    const response = await fetch(url);
+    const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
     
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
