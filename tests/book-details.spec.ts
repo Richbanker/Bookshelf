@@ -55,3 +55,32 @@ test('direct Open Library link loads its own provider details', async ({ page, b
   await expect(page.getByRole('heading', { name: 'Книга Open Library' })).toBeVisible();
   await expect(page.getByText('Описание из Open Library', { exact: true })).toBeVisible();
 });
+
+test('retry after a detail request failure loads the same book', async ({ page, baseURL }) => {
+  if (!baseURL) throw new Error('Tests require use.baseURL');
+  const localOrigin = new URL(baseURL).origin;
+  let requests = 0;
+  await page.context().route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === localOrigin) {
+      await route.continue();
+    } else if (url.href === 'https://www.googleapis.com/books/v1/volumes/retry-book' && route.request().method() === 'GET') {
+      requests++;
+      await route.fulfill({
+        status: requests === 1 ? 503 : 200,
+        json: requests === 1 ? { error: { message: 'Unavailable' } } : {
+          id: 'retry-book', volumeInfo: { title: 'Восстановленная книга' },
+        },
+        headers: { 'access-control-allow-origin': '*' },
+      });
+    } else {
+      await route.abort();
+    }
+  });
+  await page.goto('/book/retry-book');
+  await expect(page.getByRole('heading', { name: 'Не удалось загрузить книгу' })).toBeVisible();
+  await page.getByRole('button', { name: 'Повторить загрузку' }).click();
+  await expect(page.getByRole('heading', { name: 'Восстановленная книга' })).toBeVisible();
+  expect(requests).toBe(2);
+  await expect(page).toHaveURL('/book/retry-book');
+});
