@@ -44,17 +44,21 @@ export default function BookPage() {
   const [loadedBook, setLoadedBook] = useState<Book | null>(null);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     let active = true;
     setLoadedBook(null);
     setFailed(false);
-    if (!id || cachedBook) return;
+    if (!id || cachedBook) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     getBookDetails(id).then((result) => { if (active) setLoadedBook(result); })
       .catch(() => { if (active) setFailed(true); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [id, cachedBook]);
+  }, [id, cachedBook, retry]);
   const book = cachedBook || (loadedBook?.id === id ? loadedBook : null);
 
   if (!book && (loading || !failed)) return <p role="status" className="text-center py-16">Загрузка книги...</p>;
@@ -64,6 +68,17 @@ export default function BookPage() {
       <div className="flex flex-col items-center justify-center min-h-[60vh]">
         <BookOpen size={48} className="text-slate-400 mb-4" />
         <h2 className="text-2xl font-bold mb-2">Не удалось загрузить книгу</h2>
+        <button
+          type="button"
+          onClick={() => {
+            setFailed(false);
+            setLoading(true);
+            setRetry(value => value + 1);
+          }}
+          className="mt-4 px-6 py-2 bg-blue-500 text-white rounded-xl hover:bg-blue-600 transition"
+        >
+          Повторить загрузку
+        </button>
         <button type="button" onClick={goBack} className="mt-4 px-6 py-2 bg-blue-500 text-white rounded-xl hover:bg-blue-600 transition">Назад</button>
       </div>
     );
