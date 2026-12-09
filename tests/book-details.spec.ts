@@ -59,16 +59,18 @@ test('direct Open Library link loads its own provider details', async ({ page, b
 test('retry after a detail request failure loads the same book', async ({ page, baseURL }) => {
   if (!baseURL) throw new Error('Tests require use.baseURL');
   const localOrigin = new URL(baseURL).origin;
-  let requests = 0;
+  let allowSuccess = false;
+  let successfulRequests = 0;
   await page.context().route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === localOrigin) {
       await route.continue();
     } else if (url.href === 'https://www.googleapis.com/books/v1/volumes/retry-book' && route.request().method() === 'GET') {
-      requests++;
+      const success = allowSuccess;
+      if (success) successfulRequests++;
       await route.fulfill({
-        status: requests === 1 ? 503 : 200,
-        json: requests === 1 ? { error: { message: 'Unavailable' } } : {
+        status: success ? 200 : 503,
+        json: !success ? { error: { message: 'Unavailable' } } : {
           id: 'retry-book', volumeInfo: { title: 'Восстановленная книга' },
         },
         headers: { 'access-control-allow-origin': '*' },
@@ -79,8 +81,10 @@ test('retry after a detail request failure loads the same book', async ({ page, 
   });
   await page.goto('/book/retry-book');
   await expect(page.getByRole('heading', { name: 'Не удалось загрузить книгу' })).toBeVisible();
+  // StrictMode can issue multiple initial requests; all fail until explicit retry.
+  allowSuccess = true;
   await page.getByRole('button', { name: 'Повторить загрузку' }).click();
   await expect(page.getByRole('heading', { name: 'Восстановленная книга' })).toBeVisible();
-  expect(requests).toBe(2);
+  expect(successfulRequests).toBe(1);
   await expect(page).toHaveURL('/book/retry-book');
 });
