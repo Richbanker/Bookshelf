@@ -51,7 +51,7 @@ export default function BookCard({ book }: BookCardProps) {
   return (
     <div className="group relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden border border-slate-100 hover:border-slate-200 transform hover:-translate-y-1">
       {/* Обложка книги */}
-      <Link to={`/book/${book.id}`} className="block aspect-[3/4] bg-gradient-to-br from-slate-100 to-slate-200 relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <Link to={`/book/${book.id}`} aria-label={`Открыть книгу «${book.title}»`} className="block aspect-[3/4] bg-gradient-to-br from-slate-100 to-slate-200 relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-blue-500">
         {book.imageUrl ? (
           <img
             src={book.imageUrl}
