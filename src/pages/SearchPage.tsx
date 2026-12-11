@@ -130,10 +130,10 @@ export default function SearchPage() {
       </div>
       
       {/* Форма поиска */}
-      <div className="bg-white/80 backdrop-blur-md rounded-3xl shadow-xl border border-slate-200/50 p-8 mb-12">
+      <div className="bg-white/80 backdrop-blur-md rounded-3xl shadow-xl border border-slate-200/50 p-4 sm:p-8 mb-12">
         <form onSubmit={handleSearch} className="max-w-3xl mx-auto">
-          <div className="flex gap-4">
-            <div className="flex-1 relative">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex-1 min-w-0 relative">
               <Search aria-hidden="true" className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400" size={20} />
               <input
                 type="text"
@@ -148,7 +148,7 @@ export default function SearchPage() {
             <button 
               type="submit"
               disabled={isLoading && localQuery === searchQuery && currentPage === 1}
-              className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 disabled:from-slate-400 disabled:to-slate-500 text-white px-8 py-4 rounded-2xl font-semibold transition-all duration-200 flex items-center gap-3 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:transform-none"
+              className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 disabled:from-slate-400 disabled:to-slate-500 text-white px-8 py-4 rounded-2xl font-semibold transition-all duration-200 flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:transform-none"
             >
               {isLoading ? (
                 <>
@@ -223,7 +223,7 @@ export default function SearchPage() {
           
           {/* Пагинация */}
           {totalPages > 1 && (
-            <div className="flex justify-center items-center gap-4">
+            <div className="flex flex-wrap justify-center items-center gap-4">
               <button
                 type="button"
                 onClick={() => handlePageChange(currentPage - 1)}
