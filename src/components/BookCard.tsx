@@ -23,6 +23,7 @@ export default function BookCard({ book }: BookCardProps) {
   const isFavorite = isBookFavorite(book.id);
   const isRead = isBookRead(book.id);
   const isWantToRead = isBookWantToRead(book.id);
+  const publicationYear = book.publishedDate?.match(/^\d{4}(?=$|-)/)?.[0];
 
   const handleFavoriteToggle = () => {
     if (isFavorite) {
@@ -178,10 +179,10 @@ export default function BookCard({ book }: BookCardProps) {
         
         {/* Метаданные */}
         <div className="flex items-center justify-between text-xs text-slate-500">
-          {book.publishedDate && (
+          {publicationYear && (
             <div className="flex items-center gap-1">
               <Calendar size={12} />
-              <span>{new Date(book.publishedDate).getFullYear()}</span>
+              <span>{publicationYear}</span>
             </div>
           )}
           
