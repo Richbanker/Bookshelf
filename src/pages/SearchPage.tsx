@@ -76,18 +76,16 @@ export default function SearchPage() {
   const handleQueryChange = (query: string) => {
     setLocalQuery(query);
     clearTimeout(debounceTimer.current);
+    invalidateSearch();
+    setFailedSearch(null);
 
     if (!query.trim()) {
-      invalidateSearch();
-      setFailedSearch(null);
       setSearchQuery('');
       setCurrentPage(1);
       setSearchResults([]);
       setTotalItems(0);
       return;
     }
-
-    if (query === searchQuery) return;
 
     debounceTimer.current = setTimeout(() => {
       void performSearch(query, 1);
@@ -104,7 +102,7 @@ export default function SearchPage() {
   };
 
   const handlePageChange = (newPage: number) => {
-    if (searchQuery.trim()) {
+    if (searchQuery.trim() && localQuery === searchQuery) {
       void performSearch(searchQuery, newPage);
     }
   };
@@ -227,7 +225,7 @@ export default function SearchPage() {
               <button
                 type="button"
                 onClick={() => handlePageChange(currentPage - 1)}
-                disabled={isLoading || currentPage === 1}
+                disabled={isLoading || localQuery !== searchQuery || currentPage === 1}
                 className="px-6 py-3 border-2 border-slate-200 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 font-medium"
               >
                 ← Назад
@@ -242,7 +240,7 @@ export default function SearchPage() {
               <button
                 type="button"
                 onClick={() => handlePageChange(currentPage + 1)}
-                disabled={isLoading || currentPage === totalPages}
+                disabled={isLoading || localQuery !== searchQuery || currentPage === totalPages}
                 className="px-6 py-3 border-2 border-slate-200 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 font-medium"
               >
                 Вперед →
