@@ -246,3 +246,15 @@ test('Open Library supplies results when Google Books returns HTTP 503', async (
   await expect(search.retry).toBeHidden();
   expect(await search.requestCounts()).toEqual({ google: 1, openLibrary: 1 });
 });
+
+test('typing a new query invalidates the previous response before debounce fires', async ({ page, baseURL }) => {
+  const search = await openSearch(page, baseURL);
+  const old = await search.submit('Старый запрос');
+  await search.field.fill('Новый запрос');
+  await search.reply(old, found('old', 'Старая книга', 1));
+  await expect(page.getByRole('heading', { name: 'Старая книга' })).toBeHidden();
+  await page.clock.runFor(500);
+  const latest = await search.requestAt(1, 'Новый запрос');
+  await search.reply(latest, found('new', 'Новая книга', 1));
+  await expect(page.getByRole('heading', { name: 'Новая книга' })).toBeVisible();
+});
