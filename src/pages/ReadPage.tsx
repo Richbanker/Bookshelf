@@ -7,9 +7,9 @@ export default function ReadPage() {
   const readBooks = getReadBooks();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="shelf-collection shelf-tone-mint shelf-container">
       {/* Заголовок */}
-      <div className="text-center mb-12">
+      <div className="shelf-section-heading">
         <div className="flex items-center justify-center gap-3 mb-6">
           <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg">
             <CheckCircle size={24} className="text-white" />
@@ -40,7 +40,7 @@ export default function ReadPage() {
           </div>
           
           {/* Сетка книг */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+          <div className="shelf-grid">
             {readBooks.map((book) => (
               <BookCard key={book.id} book={book} />
             ))}

@@ -311,3 +311,89 @@ test('back from a book restores page two of the search results', async ({ page, 
   await search.reply(fresh, found('turgenev-one', 'Отцы и дети', 42));
   await expect(page.getByText('Страница 1 из 3', { exact: true })).toBeVisible();
 });
+
+test('mobile search suggestions and library navigation fit a 320px viewport', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const search = await openSearch(page, baseURL);
+  const nav = page.getByRole('navigation', { name: 'Основная навигация' });
+  await expect(nav.getByRole('link')).toHaveCount(5);
+  await expect(nav.getByRole('link', { name: 'Поиск' })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'Лев Толстой', exact: true }).click();
+  const request = await search.requestAt(0, 'Лев Толстой');
+  await search.reply(request, {
+    status: 200,
+    json: { totalItems: 2, items: [
+      { id: 'tolstoy-one', volumeInfo: { title: 'Анна Каренина' } },
+      { id: 'tolstoy-two', volumeInfo: { title: 'Война и мир' } },
+    ] },
+  });
+  await expect(page.getByRole('heading', { name: 'Анна Каренина' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  const card = page.locator('.book-card').first();
+  const bounds = await card.boundingBox();
+  if (!bounds) throw new Error('Expected the first book card to be visible');
+  const actions = card.getByRole('button');
+  await expect(actions).toHaveCount(3);
+  for (const action of await actions.all()) {
+    const box = await action.boundingBox();
+    if (!box) throw new Error('Expected a visible book action');
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x).toBeGreaterThanOrEqual(bounds.x + 1);
+    expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width - 1);
+  }
+  await card.getByRole('link', { name: 'Анна Каренина', exact: true }).press('Tab');
+  await expect(actions.first()).toBeFocused();
+  await nav.getByRole('link', { name: 'Избранное' }).click();
+  await expect(page.getByRole('heading', { name: 'Избранные книги' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Избранное' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('glass entrance respects the system reduced-motion setting', async ({ page, baseURL }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await openSearch(page, baseURL);
+  const featured = page.locator('.shelf-hero-content');
+  await expect(featured).toHaveCSS('animation-name', 'shelf-reveal');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(featured).toHaveCSS('animation-name', 'none');
+  await expect(featured).toHaveCSS('opacity', '1');
+  await expect(page.getByRole('button', { name: 'Поиск', exact: true })).toBeVisible();
+});
+
+test('tablet results, mobile book details and transfer adapt without horizontal scrolling', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const search = await openSearch(page, baseURL);
+  const request = await search.submit('Лев Толстой');
+  await search.reply(request, {
+    status: 200,
+    json: { totalItems: 4, items: [
+      { id: 'one', volumeInfo: { title: 'Анна Каренина', description: 'Роман о семье и выборе.' } },
+      { id: 'two', volumeInfo: { title: 'Война и мир' } },
+      { id: 'three', volumeInfo: { title: 'Воскресение' } },
+      { id: 'four', volumeInfo: { title: 'Детство' } },
+    ] },
+  });
+  const cards = page.locator('.book-card');
+  await expect(cards).toHaveCount(4);
+  const top = await cards.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
+  expect(new Set(top).size).toBe(1);
+
+  await page.getByRole('link', { name: 'Анна Каренина', exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('heading', { name: 'Анна Каренина', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'О книге' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '← Назад' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  const transfer = page.getByRole('link', { name: 'Перенос библиотеки' });
+  await transfer.click();
+  const exportPanel = page.getByRole('heading', { name: 'Экспорт', exact: true });
+  const importPanel = page.getByRole('heading', { name: 'Импорт', exact: true });
+  await expect(exportPanel).toBeVisible();
+  await expect(importPanel).toBeVisible();
+  expect((await importPanel.boundingBox())!.y).toBeGreaterThan((await exportPanel.boundingBox())!.y);
+
+  await page.setViewportSize({ width: 820, height: 1180 });
+  expect((await importPanel.boundingBox())!.y).toBe((await exportPanel.boundingBox())!.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(820);
+});
