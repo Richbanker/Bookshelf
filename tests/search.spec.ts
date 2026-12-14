@@ -311,3 +311,19 @@ test('back from a book restores page two of the search results', async ({ page, 
   await search.reply(fresh, found('turgenev-one', 'Отцы и дети', 42));
   await expect(page.getByText('Страница 1 из 3', { exact: true })).toBeVisible();
 });
+
+test('mobile search suggestions and library navigation fit a 320px viewport', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const search = await openSearch(page, baseURL);
+  const nav = page.getByRole('navigation', { name: 'Основная навигация' });
+  await expect(nav.getByRole('link')).toHaveCount(5);
+  await expect(nav.getByRole('link', { name: 'Поиск' })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'Лев Толстой', exact: true }).click();
+  const request = await search.requestAt(0, 'Лев Толстой');
+  await search.reply(request, found('tolstoy', 'Анна Каренина', 1));
+  await expect(page.getByRole('heading', { name: 'Анна Каренина' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await nav.getByRole('link', { name: 'Избранное' }).click();
+  await expect(page.getByRole('heading', { name: 'Избранные книги' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Избранное' })).toHaveAttribute('aria-current', 'page');
+});

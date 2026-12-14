@@ -111,70 +111,75 @@ export default function SearchPage() {
   const totalPages = Math.ceil(totalItems / 20);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {/* Заголовок */}
-      <div className="text-center mb-12">
-        <div className="flex items-center justify-center gap-3 mb-6">
-          <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg">
-            <Sparkles aria-hidden="true" size={24} className="text-white" />
-          </div>
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-            Поиск книг
-          </h1>
-        </div>
-        <p className="text-slate-600 max-w-2xl mx-auto text-lg leading-relaxed">
-          Найдите интересующие вас книги с помощью Google Books и резервного каталога Open Library.
-          Ищите по названию, автору или ключевым словам.
-        </p>
-      </div>
-      
-      {/* Форма поиска */}
-      <div className="bg-white/80 backdrop-blur-md rounded-3xl shadow-xl border border-slate-200/50 p-4 sm:p-8 mb-12">
-        <form onSubmit={handleSearch} className="max-w-3xl mx-auto">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1 min-w-0 relative">
-              <Search aria-hidden="true" className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400" size={20} />
-              <input
-                type="text"
-                ref={searchInput}
-                aria-label="Поиск книг по названию, автору или ключевым словам"
-                value={localQuery}
-                onChange={(e) => handleQueryChange(e.target.value)}
-                placeholder="Введите название книги, автора или ключевые слова..."
-                className="w-full pl-12 pr-4 py-4 border-2 border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all duration-200 text-lg"
-              />
+    <div className="shelf-search-page max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <section className="shelf-hero" aria-labelledby="shelf-search-heading">
+        <div className="shelf-hero-content">
+          <p className="shelf-kicker"><span /> КНИЖНЫЙ КАТАЛОГ</p>
+          <h1 id="shelf-search-heading">Поиск книг<span aria-hidden="true">.</span></h1>
+          <p className="shelf-hero-copy">Найдите следующую книгу по названию или автору и сохраните её в своей библиотеке.</p>
+          <form onSubmit={handleSearch} className="shelf-search-form">
+            <div className="shelf-search-controls">
+              <div className="flex-1 min-w-0 relative">
+                <Search aria-hidden="true" className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400" size={20} />
+                <input
+                  type="text"
+                  ref={searchInput}
+                  aria-label="Поиск книг по названию, автору или ключевым словам"
+                  value={localQuery}
+                  onChange={(e) => handleQueryChange(e.target.value)}
+                  placeholder="Книга или автор"
+                  className="shelf-search-input"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isLoading && localQuery === searchQuery && currentPage === 1}
+                className="shelf-primary shelf-search-submit"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 aria-hidden="true" size={20} className="animate-spin" />
+                    <span>Поиск...</span>
+                  </>
+                ) : (
+                  <>
+                    <Search size={20} aria-hidden="true" />
+                    <span>Поиск</span>
+                  </>
+                )}
+              </button>
             </div>
-            <button 
-              type="submit"
-              disabled={isLoading && localQuery === searchQuery && currentPage === 1}
-              className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 disabled:from-slate-400 disabled:to-slate-500 text-white px-8 py-4 rounded-2xl font-semibold transition-all duration-200 flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:transform-none"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 aria-hidden="true" size={20} className="animate-spin text-white" />
-                  <span className="text-white">Поиск...</span>
-                </>
-              ) : (
-                <>
-                  <Search size={20} aria-hidden="true" className="text-white" />
-                  <span className="text-white">Поиск</span>
-                </>
-              )}
-            </button>
+          </form>
+          <div className="shelf-suggestions">
+            <span>Попробуйте:</span>
+            {['Лев Толстой', 'Фантастика', 'Детективы'].map((query) => (
+              <button key={query} type="button" onClick={() => {
+                clearTimeout(debounceTimer.current);
+                setLocalQuery(query);
+                void performSearch(query, 1);
+              }}>{query}</button>
+            ))}
           </div>
-        </form>
-      </div>
+        </div>
+        <div className="shelf-art" aria-hidden="true">
+          <div className="shelf-orbit" />
+          <div className="shelf-spine shelf-spine-a"><span>01</span><i /></div>
+          <div className="shelf-spine shelf-spine-b"><span>02</span><BookOpen size={34} strokeWidth={1.2} /><i /></div>
+          <div className="shelf-spine shelf-spine-c"><span>03</span><i /></div>
+          <div className="shelf-art-label"><Sparkles size={14} /> ТВОЯ КНИЖНАЯ ПОЛКА</div>
+        </div>
+      </section>
       
       {/* Результаты поиска */}
       {isLoading && searchResults.length === 0 ? (
-        <div className="text-center py-16">
+        <div className="shelf-state text-center">
           <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-            <Loader2 aria-hidden="true" size={32} className="animate-spin text-white" />
+            <Loader2 aria-hidden="true" size={32} className="animate-spin" />
           </div>
           <p role="status" className="text-slate-600 text-lg font-medium">Поиск книг...</p>
         </div>
       ) : failedSearch ? (
-        <div className="text-center py-16">
+        <div className="shelf-state text-center">
           <div role="alert">
             <h2 className="text-xl font-semibold text-slate-800 mb-2">Не удалось выполнить поиск</h2>
             <p className="text-slate-600 max-w-md mx-auto">
@@ -214,7 +219,7 @@ export default function SearchPage() {
           </div>
           
           {/* Сетка книг */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 mb-12">
+          <div className="shelf-results-grid">
             {searchResults.map((book: Book) => (
               <BookCard key={book.id} book={book} />
             ))}
@@ -222,7 +227,7 @@ export default function SearchPage() {
           
           {/* Пагинация */}
           {totalPages > 1 && (
-            <div className="flex flex-wrap justify-center items-center gap-4">
+            <div className="shelf-pagination flex flex-wrap justify-center items-center gap-3">
               <button
                 type="button"
                 onClick={() => handlePageChange(currentPage - 1)}
@@ -250,7 +255,7 @@ export default function SearchPage() {
           )}
         </>
       ) : searchQuery ? (
-        <div className="text-center py-16">
+        <div className="shelf-state text-center">
           <div className="w-16 h-16 bg-gradient-to-br from-slate-400 to-slate-500 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
             <BookOpen aria-hidden="true" size={32} className="text-white" />
           </div>
@@ -260,7 +265,7 @@ export default function SearchPage() {
           </p>
         </div>
       ) : (
-        <div className="text-center py-16">
+        <div className="shelf-state text-center">
           <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg">
             <Search aria-hidden="true" size={32} className="text-white" />
           </div>

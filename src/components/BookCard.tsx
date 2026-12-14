@@ -50,14 +50,14 @@ export default function BookCard({ book }: BookCardProps) {
   };
 
   return (
-    <div className="group relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden border border-slate-100 hover:border-slate-200 transform hover:-translate-y-1">
+    <div className="book-card group relative rounded-2xl overflow-hidden">
       {/* Обложка книги */}
-      <Link to={`/book/${book.id}`} aria-label={`Открыть книгу «${book.title}»`} className="block aspect-[3/4] bg-gradient-to-br from-slate-100 to-slate-200 relative overflow-hidden focus:outline-none focus:ring-2 focus:ring-blue-500">
+      <Link to={`/book/${book.id}`} aria-label={`Открыть книгу «${book.title}»`} className="book-cover block aspect-[3/4] relative overflow-hidden">
         {book.imageUrl ? (
           <img
             src={book.imageUrl}
             alt={book.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full object-contain"
             loading="lazy"
           />
         ) : (
@@ -89,7 +89,7 @@ export default function BookCard({ book }: BookCardProps) {
         </div>
       </Link>
         {/* Кнопки действий */}
-        <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
+        <div className="book-actions">
           <button
             type="button"
             onClick={handleFavoriteToggle}
@@ -138,9 +138,9 @@ export default function BookCard({ book }: BookCardProps) {
 
       
       {/* Информация о книге */}
-      <div className="p-4">
-        <Link to={`/book/${book.id}`} className="block focus:outline-none focus:ring-2 focus:ring-blue-500">
-          <h3 className="font-bold text-slate-900 text-sm line-clamp-2 mb-2 group-hover:text-blue-600 transition-colors duration-200">
+      <div className="book-info">
+        <Link to={`/book/${book.id}`} className="block">
+          <h3 className="book-title text-slate-900 line-clamp-2 mb-2">
             {book.title}
           </h3>
         </Link>
