@@ -279,3 +279,35 @@ test('rapidly returning to the same query discards its in-flight response and se
   await page.clock.runFor(500);
   expect(await search.requestCounts()).toEqual({ google: 2, openLibrary: 0 });
 });
+
+test('back from a book restores page two of the search results', async ({ page, baseURL }) => {
+  const search = await openSearch(page, baseURL);
+  const query = 'Лев Толстой';
+  const first = await search.submit(query);
+  await search.reply(first, found('tolstoy-one', 'Анна Каренина', 42));
+  await page.getByRole('button', { name: 'Вперед →' }).press('Enter');
+
+  const second = await search.requestAt(1, query, 20);
+  const pageTwo = found('tolstoy-two', 'Война и мир', 42);
+  await search.reply(second, pageTwo);
+  await expect(page.getByText('Страница 2 из 3', { exact: true })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Война и мир', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Война и мир', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: '← Назад', exact: true }).click();
+
+  // The dev server mounts effects twice in StrictMode.
+  const resumed = await search.requestAt(2, query, 20);
+  const current = await search.requestAt(3, query, 20);
+  await search.reply(resumed, pageTwo);
+  await search.reply(current, pageTwo);
+  await expect(search.field).toHaveValue(query);
+  await expect(page.getByText('Страница 2 из 3', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Война и мир', level: 3 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Анна Каренина' })).toBeHidden();
+
+  const newQuery = 'Иван Тургенев';
+  const fresh = await search.submit(newQuery);
+  await search.reply(fresh, found('turgenev-one', 'Отцы и дети', 42));
+  await expect(page.getByText('Страница 1 из 3', { exact: true })).toBeVisible();
+});
