@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import { useBookStore } from '../store/useBookStore';
 import BookCard from '../components/BookCard';
@@ -55,6 +56,7 @@ export default function FavoritesPage() {
           <p className="text-slate-600 max-w-md mx-auto">
             Найдите интересные книги на главной странице и добавьте их в избранное, нажав на сердечко ❤️
           </p>
+          <Link to="/" className="mt-4 inline-block text-blue-600 underline">Перейти к поиску книг</Link>
         </div>
       )}
     </div>
