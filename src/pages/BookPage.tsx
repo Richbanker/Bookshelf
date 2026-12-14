@@ -85,48 +85,46 @@ export default function BookPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-10 px-4">
-      <button type="button" onClick={goBack} className="mb-6 px-6 py-2 bg-blue-500 text-white rounded-xl hover:bg-blue-600 transition">← Назад</button>
-      <div className="flex flex-col md:flex-row gap-8 items-start">
-        <div className="w-full md:w-1/3 flex-shrink-0">
+    <div className="shelf-details shelf-tone-sky shelf-container">
+      <button type="button" onClick={goBack} className="shelf-details-back">← Назад</button>
+      <article className="shelf-detail-panel" aria-labelledby="book-detail-title">
+        <div className="shelf-detail-cover">
           {book.imageUrl ? (
-            <img loading="lazy" decoding="async" src={book.imageUrl} alt={book.title} className="w-full rounded-2xl shadow-lg" />
+            <img loading="lazy" decoding="async" src={book.imageUrl} alt={book.title} />
           ) : (
-            <div className="w-full aspect-[3/4] bg-slate-100 flex items-center justify-center rounded-2xl">
-              <BookOpen size={64} aria-hidden="true" className="text-slate-300" />
-            </div>
+            <div className="shelf-detail-placeholder"><BookOpen size={42} aria-hidden="true" /></div>
           )}
         </div>
-        <div className="flex-1">
-          <h1 className="text-3xl font-bold mb-4 text-slate-900">{book.title}</h1>
+        <div className="shelf-detail-heading">
+          <p className="shelf-kicker"><span /> КАРТОЧКА КНИГИ</p>
+          <h1 id="book-detail-title">{book.title}</h1>
           {book.authors && (
-            <div className="flex items-center gap-2 mb-2 text-slate-600">
-              <User size={18} />
+            <div className="shelf-detail-meta">
+              <User size={17} aria-hidden="true" />
               <span>{book.authors.join(', ')}</span>
             </div>
           )}
           {book.publishedDate && (
-            <div className="flex items-center gap-2 mb-4 text-slate-500">
-              <Calendar size={16} />
+            <div className="shelf-detail-meta">
+              <Calendar size={16} aria-hidden="true" />
               <span>{formatPublicationDate(book.publishedDate)}</span>
             </div>
           )}
+        </div>
+        <div className="shelf-detail-body">
           {book.description && (
-            <p className="whitespace-pre-line text-slate-800 mb-6">{book.description}</p>
+            <>
+              <h2>О книге</h2>
+              <p className="whitespace-pre-line">{book.description}</p>
+            </>
           )}
           {book.previewLink && (
-            <a
-              href={book.previewLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block mt-4 px-6 py-2 bg-blue-500 !text-white rounded-xl hover:bg-blue-600 transition"
-            >
+            <a href={book.previewLink} target="_blank" rel="noopener noreferrer" className="shelf-primary shelf-detail-action">
               Читать фрагмент
             </a>
           )}
-          {/* Можно добавить больше информации по желанию */}
         </div>
-      </div>
+      </article>
     </div>
   );
-} 
+}

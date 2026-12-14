@@ -359,3 +359,41 @@ test('glass entrance respects the system reduced-motion setting', async ({ page,
   await expect(featured).toHaveCSS('opacity', '1');
   await expect(page.getByRole('button', { name: 'Поиск', exact: true })).toBeVisible();
 });
+
+test('tablet results, mobile book details and transfer adapt without horizontal scrolling', async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const search = await openSearch(page, baseURL);
+  const request = await search.submit('Лев Толстой');
+  await search.reply(request, {
+    status: 200,
+    json: { totalItems: 4, items: [
+      { id: 'one', volumeInfo: { title: 'Анна Каренина', description: 'Роман о семье и выборе.' } },
+      { id: 'two', volumeInfo: { title: 'Война и мир' } },
+      { id: 'three', volumeInfo: { title: 'Воскресение' } },
+      { id: 'four', volumeInfo: { title: 'Детство' } },
+    ] },
+  });
+  const cards = page.locator('.book-card');
+  await expect(cards).toHaveCount(4);
+  const top = await cards.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
+  expect(new Set(top).size).toBe(1);
+
+  await page.getByRole('link', { name: 'Анна Каренина', exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole('heading', { name: 'Анна Каренина', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'О книге' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '← Назад' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  const transfer = page.getByRole('link', { name: 'Перенос библиотеки' });
+  await transfer.click();
+  const exportPanel = page.getByRole('heading', { name: 'Экспорт', exact: true });
+  const importPanel = page.getByRole('heading', { name: 'Импорт', exact: true });
+  await expect(exportPanel).toBeVisible();
+  await expect(importPanel).toBeVisible();
+  expect((await importPanel.boundingBox())!.y).toBeGreaterThan((await exportPanel.boundingBox())!.y);
+
+  await page.setViewportSize({ width: 820, height: 1180 });
+  expect((await importPanel.boundingBox())!.y).toBe((await exportPanel.boundingBox())!.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(820);
+});

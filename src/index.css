@@ -191,3 +191,99 @@ button:not(:disabled) { cursor: pointer; }
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+.shelf-tone-rose { --section-accent: #ffd2da; --section-wash: #824d6476; }
+.shelf-tone-amber { --section-accent: #ffe3ae; --section-wash: #82593268; }
+.shelf-tone-mint { --section-accent: #b7fae0; --section-wash: #286d5d80; }
+.shelf-tone-sky { --section-accent: #d3ebff; --section-wash: #325f857e; }
+.shelf-container { width: min(100%, 80rem); margin-inline: auto; padding: 32px 28px; }
+.shelf-section-heading {
+  text-align: left; margin-bottom: 20px; padding: clamp(20px,4vw,36px);
+  border: 1px solid var(--line); border-radius: 24px;
+  background: radial-gradient(ellipse at 92% 9%,var(--section-wash),transparent 80%),linear-gradient(145deg,#24414cf5,#152b36f5);
+  box-shadow: inset 0 1px #effaf110;
+}
+.shelf-section-heading > div:first-child { justify-content: flex-start; margin-bottom: 10px; }
+.shelf-section-heading h1 { margin-bottom: 0; font-size: clamp(1.65rem,4vw,2.7rem); line-height: 1.12; letter-spacing: -.038em; overflow-wrap: anywhere; }
+.shelf-section-heading p { max-width: 62ch; margin-inline: 0; }
+.shelf-section-heading :is(.text-slate-900,.text-gray-900,.text-transparent) { color: var(--section-accent); }
+.shelf-collection > .text-center:not(.shelf-section-heading) {
+  padding: clamp(22px,6vw,48px) 15px; border: 1px solid var(--line); border-radius: 20px;
+  background: linear-gradient(145deg,#234046bc,#132c36e0);
+}
+.shelf-collection > .text-center > a { display: inline-flex; min-height: 44px; align-items: center; }
+.shelf-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(150px, calc(50% - 8px)),1fr)); gap: 15px; }
+.shelf-transfer { max-width: 65rem; }
+.shelf-transfer-grid { display: grid; gap: 15px; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+.shelf-transfer-panel { min-width: 0; padding: clamp(16px,3vw,26px); border-radius: 20px; border: 1px solid var(--line); background: var(--panel); }
+.shelf-transfer-panel input[type="file"] { min-height: 44px; }
+.shelf-details { max-width: 63rem; }
+.shelf-details-back {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 8px 13px;
+  margin-bottom: 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel);
+}
+.shelf-details-back:hover { background: #315654; }
+.shelf-detail-panel {
+  display: grid; grid-template-columns: minmax(0, 27%) minmax(0, 1fr);
+  column-gap: clamp(14px,4vw,32px); row-gap: 13px; padding: clamp(16px,4vw,32px);
+  border: 1px solid var(--line); border-radius: 24px; align-items: start;
+  background: radial-gradient(ellipse at 10% 12%,var(--section-wash),transparent 64%),#152e38;
+}
+.shelf-detail-cover { grid-row: span 2; min-width: 0; }
+.shelf-detail-cover > img, .shelf-detail-placeholder {
+  width: 100%; aspect-ratio: 3/4; object-fit: contain; border-radius: 12px;
+  background: #14303a; border: 1px solid #bdeded38;
+}
+.shelf-detail-placeholder { display: grid; place-items: center; color: var(--section-accent); }
+.shelf-detail-heading h1 { color: var(--section-accent); font-size: clamp(1.4rem,4.3vw,2.65rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 760; margin: 8px 0 12px; }
+.shelf-detail-heading, .shelf-detail-body { min-width: 0; overflow-wrap: anywhere; }
+.shelf-detail-meta { display: flex; align-items: flex-start; gap: 7px; color: var(--muted); font-size: .92rem; margin-top: 5px; }
+.shelf-detail-meta svg { flex: 0 0 auto; margin-top: 2px; }
+.shelf-detail-body h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+.shelf-detail-body p { color: #d4e4e6; line-height: 1.65; }
+.shelf-detail-action { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 7px 13px; text-align: center; }
+.shelf-detail-body .shelf-detail-action { margin-top: 14px; }
+.shelf-detail-action:disabled { cursor: default; opacity: .58; }
+
+@media (min-width: 631px) and (max-width: 1000px) {
+  .shelf-header-inner { flex-wrap: nowrap; padding-inline: 20px; }
+  .shelf-nav { width: auto; }
+  .shelf-nav-label { display: none; }
+  .shelf-nav-short { display: inline; }
+  .shelf-nav-link { padding-inline: 7px; gap: 4px; font-size: 12px; }
+  .shelf-hero { padding: clamp(23px,4vw,39px); grid-template-columns: minmax(0,1.7fr) minmax(150px,1fr); gap: 8px; }
+  .shelf-hero h1 { font-size: clamp(48px,7vw,72px); }
+  .shelf-art { min-height: 220px; transform: scale(.88); }
+  .shelf-art-label { right: 0; }
+  .shelf-grid, .shelf-results-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+  .book-actions { column-gap: 0; padding-inline: 0; }
+  .book-actions button { min-width: 40px; }
+}
+@media (min-width: 631px) and (max-width: 710px) {
+  .shelf-grid, .shelf-results-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 630px) {
+  .shelf-container { padding: 16px 16px 24px; }
+  .shelf-section-heading { padding: 19px 14px; border-radius: 19px; }
+  .shelf-section-heading > div:first-child { gap: 8px; }
+  .shelf-section-heading > div:first-child > div { width: 36px; height: 36px; flex: none; border-radius: 10px; }
+  .shelf-section-heading p { font-size: .95rem; line-height: 1.5; }
+  .shelf-transfer-grid { grid-template-columns: minmax(0,1fr); }
+  .shelf-transfer-panel { padding: 15px; }
+  .shelf-detail-panel { grid-template-columns: 76px minmax(0,1fr); border-radius: 19px; }
+  .shelf-detail-cover { grid-row: auto; }
+  .shelf-detail-placeholder svg { width: 29px; }
+  .shelf-detail-body { grid-column: 1/-1; }
+  .shelf-detail-heading .shelf-kicker { font-size: 9px; }
+  .shelf-detail-heading h1 { margin: 5px 0 7px; }
+  .shelf-details-back { margin-bottom: 10px; }
+}
+@media (min-width: 711px) and (max-width: 1000px) {
+  .book-actions button { min-width: 44px; }
+}
+.shelf-section-heading > div:first-child > div {
+  background: color-mix(in srgb, var(--section-accent) 17%, #152b36);
+  border: 1px solid color-mix(in srgb, var(--section-accent) 40%, transparent);
+}
+.shelf-section-heading svg { color: var(--section-accent); }
+.shelf-detail-heading h1 { font-family: Georgia, ui-serif, serif; font-weight: 700; }

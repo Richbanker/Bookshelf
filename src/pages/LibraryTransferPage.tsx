@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { useBookStore } from '../store/useBookStore';
 import { LIBRARY_TRANSFER_VERSION } from '../utils/libraryTransfer';
 
-const buttonClass = 'rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50';
+const buttonClass = 'shelf-primary shelf-detail-action';
 const maxFileBytes = 16 * 1024 * 1024;
 
 export default function LibraryTransferPage() {
@@ -50,23 +50,27 @@ export default function LibraryTransferPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-bold text-slate-900">Перенос библиотеки</h1>
-      <p className="mt-3 text-slate-600">
-        Скачайте файл на старом сайте и импортируйте его на новом, чтобы перенести книги и их статусы.
-      </p>
-      <p className="mt-2 font-medium text-slate-700">В библиотеке: {books.length.toLocaleString('ru-RU')}</p>
+    <div className="shelf-transfer shelf-tone-sky shelf-container">
+      <div className="shelf-section-heading">
+        <h1 className="text-3xl font-bold text-slate-900">Перенос библиотеки</h1>
+        <p className="mt-3 text-slate-600">
+          Скачайте файл на старом сайте и импортируйте его на новом, чтобы перенести книги и их статусы.
+        </p>
+        <p className="mt-2 font-medium text-slate-700">В библиотеке: {books.length.toLocaleString('ru-RU')}</p>
+      </div>
 
-      <div className="mt-8 space-y-6">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      <div className="shelf-transfer-grid">
+        <section className="shelf-transfer-panel">
           <h2 className="text-xl font-semibold text-slate-900">Экспорт</h2>
+          <p className="mt-2 text-slate-600">Сохраните копию своих книг и списков в файле JSON.</p>
           <button type="button" onClick={exportLibrary} className={`mt-4 ${buttonClass}`}>
             Экспортировать библиотеку
           </button>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <section className="shelf-transfer-panel">
           <h2 className="text-xl font-semibold text-slate-900">Импорт</h2>
+          <p className="mt-2 text-slate-600">Восстановите книги и их статусы из сохранённого файла.</p>
           <form onSubmit={handleImport} className="mt-4 flex flex-col items-start gap-4">
             <label htmlFor="library-file" className="font-medium text-slate-700">Выбрать файл библиотеки</label>
             <input

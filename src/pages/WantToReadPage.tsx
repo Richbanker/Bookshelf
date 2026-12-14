@@ -6,8 +6,8 @@ export default function WantToReadPage() {
   const wantToReadBooks = getWantToReadBooks();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="text-center mb-8">
+    <div className="shelf-collection shelf-tone-amber shelf-container">
+      <div className="shelf-section-heading">
         <h1 className="text-3xl font-bold text-gray-900 mb-4">
           Хочу прочитать
         </h1>
@@ -25,7 +25,7 @@ export default function WantToReadPage() {
             </p>
           </div>
           
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+          <div className="shelf-grid">
             {wantToReadBooks.map((book) => (
               <BookCard key={book.id} book={book} />
             ))}
