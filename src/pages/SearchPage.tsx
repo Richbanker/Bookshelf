@@ -22,7 +22,7 @@ export default function SearchPage() {
   const [localQuery, setLocalQuery] = useState(searchQuery);
   const [failedSearch, setFailedSearch] = useState<{ query: string; page: number } | null>(null);
   const searchInput = useRef<HTMLInputElement>(null);
-  const initialQuery = useRef(searchQuery);
+  const initialSearch = useRef({ query: searchQuery, page: currentPage });
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const latestRequest = useRef(0);
 
@@ -63,8 +63,9 @@ export default function SearchPage() {
   }, [setIsLoading]);
 
   useEffect(() => {
-    if (initialQuery.current.trim()) {
-      void performSearch(initialQuery.current, 1);
+    const { query, page } = initialSearch.current;
+    if (query.trim()) {
+      void performSearch(query, page);
     }
 
     return () => {
