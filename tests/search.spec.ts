@@ -246,3 +246,36 @@ test('Open Library supplies results when Google Books returns HTTP 503', async (
   await expect(search.retry).toBeHidden();
   expect(await search.requestCounts()).toEqual({ google: 1, openLibrary: 1 });
 });
+
+test('typing a new query invalidates the previous response before debounce fires', async ({ page, baseURL }) => {
+  const search = await openSearch(page, baseURL);
+  const old = await search.submit('Старый запрос');
+  await search.field.fill('Новый запрос');
+  await search.reply(old, found('old', 'Старая книга', 1));
+  await expect(page.getByRole('heading', { name: 'Старая книга' })).toBeHidden();
+  await page.clock.runFor(500);
+  const latest = await search.requestAt(1, 'Новый запрос');
+  await search.reply(latest, found('new', 'Новая книга', 1));
+  await expect(page.getByRole('heading', { name: 'Новая книга' })).toBeVisible();
+});
+
+test('rapidly returning to the same query discards its in-flight response and searches again', async ({ page, baseURL }) => {
+  const search = await openSearch(page, baseURL);
+  const query = 'Лев Толстой';
+  const original = await search.submit(query);
+
+  await search.field.fill('Иван Тургенев');
+  await search.field.fill(query);
+  await search.reply(original, found('old-return', 'Устаревший результат', 1));
+  const staleTitle = page.getByRole('heading', { name: 'Устаревший результат', exact: true });
+  await expect(staleTitle).toBeHidden();
+  expect(await search.requestCounts()).toEqual({ google: 1, openLibrary: 0 });
+
+  await page.clock.runFor(500);
+  const fresh = await search.requestAt(1, query);
+  await search.reply(fresh, found('new-return', 'Актуальный результат', 1));
+  await expect(page.getByRole('heading', { name: 'Актуальный результат', exact: true })).toBeVisible();
+  await expect(staleTitle).toBeHidden();
+  await page.clock.runFor(500);
+  expect(await search.requestCounts()).toEqual({ google: 2, openLibrary: 0 });
+});
