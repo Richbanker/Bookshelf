@@ -88,55 +88,6 @@ export default function BookCard({ book }: BookCardProps) {
           )}
         </div>
       </Link>
-        {/* Кнопки действий */}
-        <div className="book-actions">
-          <button
-            type="button"
-            onClick={handleFavoriteToggle}
-            aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
-            aria-pressed={isFavorite}
-            className={`p-2.5 rounded-full transition-all duration-200 transform hover:scale-110 ${
-              isFavorite 
-                ? 'bg-gradient-to-r from-red-500 to-pink-500 text-white shadow-lg' 
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 shadow-md hover:shadow-lg'
-            }`}
-            title={isFavorite ? 'Убрать из избранного' : 'Добавить в избранное'}
-          >
-            <Heart size={16} fill={isFavorite ? 'currentColor' : 'none'} />
-          </button>
-          
-          <button
-            type="button"
-            onClick={handleReadToggle}
-            aria-label={isRead ? "Отметить как непрочитанную" : "Отметить как прочитанную"}
-            aria-pressed={isRead}
-            className={`p-2.5 rounded-full transition-all duration-200 transform hover:scale-110 ${
-              isRead 
-                ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-lg' 
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 shadow-md hover:shadow-lg'
-            }`}
-            title={isRead ? 'Отметить как непрочитанную' : 'Отметить как прочитанную'}
-          >
-            <BookOpen size={16} fill={isRead ? 'currentColor' : 'none'} />
-          </button>
-          
-          <button
-            type="button"
-            onClick={handleWantToReadToggle}
-            aria-label={isWantToRead ? "Убрать из списка желаний" : "Добавить в список желаний"}
-            aria-pressed={isWantToRead}
-            className={`p-2.5 rounded-full transition-all duration-200 transform hover:scale-110 ${
-              isWantToRead 
-                ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-lg' 
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 shadow-md hover:shadow-lg'
-            }`}
-            title={isWantToRead ? 'Убрать из списка желаний' : 'Добавить в список желаний'}
-          >
-            <Bookmark size={16} fill={isWantToRead ? 'currentColor' : 'none'} />
-          </button>
-        </div>
-
-      
       {/* Информация о книге */}
       <div className="book-info">
         <Link to={`/book/${book.id}`} className="block">
@@ -193,6 +144,38 @@ export default function BookCard({ book }: BookCardProps) {
           )}
         </div>
       </div>
+      {/* Кнопки действий */}
+      <div className="book-actions">
+        <button
+          type="button"
+          onClick={handleFavoriteToggle}
+          aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
+          aria-pressed={isFavorite}
+          title={isFavorite ? 'Убрать из избранного' : 'Добавить в избранное'}
+        >
+          <Heart size={16} fill={isFavorite ? 'currentColor' : 'none'} />
+        </button>
+
+        <button
+          type="button"
+          onClick={handleReadToggle}
+          aria-label={isRead ? "Отметить как непрочитанную" : "Отметить как прочитанную"}
+          aria-pressed={isRead}
+          title={isRead ? 'Отметить как непрочитанную' : 'Отметить как прочитанную'}
+        >
+          <BookOpen size={16} fill={isRead ? 'currentColor' : 'none'} />
+        </button>
+
+        <button
+          type="button"
+          onClick={handleWantToReadToggle}
+          aria-label={isWantToRead ? "Убрать из списка желаний" : "Добавить в список желаний"}
+          aria-pressed={isWantToRead}
+          title={isWantToRead ? 'Убрать из списка желаний' : 'Добавить в список желаний'}
+        >
+          <Bookmark size={16} fill={isWantToRead ? 'currentColor' : 'none'} />
+        </button>
+      </div>
     </div>
   );
-} 
+}

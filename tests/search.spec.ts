@@ -320,10 +320,42 @@ test('mobile search suggestions and library navigation fit a 320px viewport', as
   await expect(nav.getByRole('link', { name: 'Поиск' })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('button', { name: 'Лев Толстой', exact: true }).click();
   const request = await search.requestAt(0, 'Лев Толстой');
-  await search.reply(request, found('tolstoy', 'Анна Каренина', 1));
+  await search.reply(request, {
+    status: 200,
+    json: { totalItems: 2, items: [
+      { id: 'tolstoy-one', volumeInfo: { title: 'Анна Каренина' } },
+      { id: 'tolstoy-two', volumeInfo: { title: 'Война и мир' } },
+    ] },
+  });
   await expect(page.getByRole('heading', { name: 'Анна Каренина' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  const card = page.locator('.book-card').first();
+  const bounds = await card.boundingBox();
+  if (!bounds) throw new Error('Expected the first book card to be visible');
+  const actions = card.getByRole('button');
+  await expect(actions).toHaveCount(3);
+  for (const action of await actions.all()) {
+    const box = await action.boundingBox();
+    if (!box) throw new Error('Expected a visible book action');
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x).toBeGreaterThanOrEqual(bounds.x + 1);
+    expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width - 1);
+  }
+  await card.getByRole('link', { name: 'Анна Каренина', exact: true }).press('Tab');
+  await expect(actions.first()).toBeFocused();
   await nav.getByRole('link', { name: 'Избранное' }).click();
   await expect(page.getByRole('heading', { name: 'Избранные книги' })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Избранное' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('glass entrance respects the system reduced-motion setting', async ({ page, baseURL }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await openSearch(page, baseURL);
+  const featured = page.locator('.shelf-hero-content');
+  await expect(featured).toHaveCSS('animation-name', 'shelf-reveal');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(featured).toHaveCSS('animation-name', 'none');
+  await expect(featured).toHaveCSS('opacity', '1');
+  await expect(page.getByRole('button', { name: 'Поиск', exact: true })).toBeVisible();
 });
