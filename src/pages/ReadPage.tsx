@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { CheckCircle } from 'lucide-react';
 import { useBookStore } from '../store/useBookStore';
 import BookCard from '../components/BookCard';
@@ -55,6 +56,7 @@ export default function ReadPage() {
           <p className="text-slate-600 max-w-md mx-auto">
             Найдите интересные книги на главной странице и отметьте их как прочитанные, нажав на галочку ✓
           </p>
+          <Link to="/" className="mt-4 inline-block text-blue-600 underline">Перейти к поиску книг</Link>
         </div>
       )}
     </div>
