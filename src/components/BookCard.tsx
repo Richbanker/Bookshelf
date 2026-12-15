@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Heart, BookOpen, Bookmark, Star, Calendar, User } from 'lucide-react';
 import type { Book } from '../store/useBookStore';
 import { useBookStore } from '../store/useBookStore';
@@ -8,6 +9,7 @@ interface BookCardProps {
 }
 
 export default function BookCard({ book }: BookCardProps) {
+  const [failedCover, setFailedCover] = useState<string>();
   const {
     isBookFavorite,
     isBookRead,
@@ -53,12 +55,13 @@ export default function BookCard({ book }: BookCardProps) {
     <div className="book-card group relative rounded-2xl overflow-hidden">
       {/* Обложка книги */}
       <Link to={`/book/${book.id}`} aria-label={`Открыть книгу «${book.title}»`} className="book-cover block aspect-[3/4] relative overflow-hidden">
-        {book.imageUrl ? (
+        {book.imageUrl && failedCover !== book.imageUrl ? (
           <img
             src={book.imageUrl}
             alt={book.title}
             className="w-full h-full object-contain"
             loading="lazy"
+            onError={() => setFailedCover(book.imageUrl)}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-slate-400">
