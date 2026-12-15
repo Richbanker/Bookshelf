@@ -133,7 +133,7 @@ export default function SearchPage() {
               </div>
               <button
                 type="submit"
-                disabled={isLoading && localQuery === searchQuery && currentPage <= 1}
+                disabled={isLoading && localQuery === searchQuery && currentPage === 1}
                 className="shelf-primary shelf-search-submit"
               >
                 {isLoading ? (
@@ -231,7 +231,7 @@ export default function SearchPage() {
               <button
                 type="button"
                 onClick={() => handlePageChange(currentPage - 1)}
-                disabled={isLoading || localQuery !== searchQuery || currentPage === 1}
+                disabled={isLoading || localQuery !== searchQuery || currentPage <= 1}
                 className="px-6 py-3 border-2 border-slate-200 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 font-medium"
               >
                 ← Назад
