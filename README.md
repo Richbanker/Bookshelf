@@ -1,5 +1,10 @@
 # Bookshelf - React + TypeScript + Tailwind CSS v4
 
+[**Открыть демо Bookshelf**](https://richbanker.github.io/Bookshelf/)
+
+Что попробовать: найдите «Лев Толстой», перейдите на вторую страницу, откройте книгу и нажмите «Назад». Поиск вернётся на вторую страницу.
+
+
 
 [![Просмотры README](https://vbr.nathanchung.dev/badge?page_id=Richbanker.Bookshelf&text=README_Views)](https://github.com/Richbanker/Bookshelf)
 
