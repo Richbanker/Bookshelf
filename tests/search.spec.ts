@@ -397,3 +397,21 @@ test('tablet results, mobile book details and transfer adapt without horizontal 
   expect((await importPanel.boundingBox())!.y).toBe((await exportPanel.boundingBox())!.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(820);
 });
+
+test('Open Library ignores malformed work identifiers without losing valid results', async ({ page, baseURL }) => {
+  const search = await openSearch(page, baseURL);
+  const primary = await search.submit('Тестовый запрос');
+  const fallback = await search.fallbackFor(primary);
+  await search.reply(fallback, {
+    status: 200,
+    json: { numFound: 4, docs: [
+      { title: 'Нет идентификатора' },
+      { key: '/authors/OL123A', title: 'Не книга' },
+      null,
+      { key: '/works/OL456W', title: 'Корректная книга' },
+    ] },
+  });
+  await expect(page.getByRole('heading', { name: 'Корректная книга' })).toBeVisible();
+  await expect(page.locator('.book-card')).toHaveCount(1);
+  await expect(search.error).toBeHidden();
+});
