@@ -133,7 +133,7 @@ export default function SearchPage() {
               </div>
               <button
                 type="submit"
-                disabled={isLoading && localQuery === searchQuery && currentPage === 1}
+                disabled={isLoading && localQuery === searchQuery && currentPage <= 1}
                 className="shelf-primary shelf-search-submit"
               >
                 {isLoading ? (
@@ -246,7 +246,7 @@ export default function SearchPage() {
               <button
                 type="button"
                 onClick={() => handlePageChange(currentPage + 1)}
-                disabled={isLoading || localQuery !== searchQuery || currentPage === totalPages}
+                disabled={isLoading || localQuery !== searchQuery || currentPage >= totalPages}
                 className="px-6 py-3 border-2 border-slate-200 rounded-xl disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 font-medium"
               >
                 Вперед →
@@ -261,8 +261,20 @@ export default function SearchPage() {
           </div>
           <h3 className="text-xl font-semibold text-slate-800 mb-2">Книги не найдены</h3>
           <p className="text-slate-600 max-w-md mx-auto">
-            Попробуйте изменить поисковый запрос или использовать другие ключевые слова
+            {currentPage > 1
+              ? 'На этой странице больше нет книг. Вернитесь к началу результатов.'
+              : 'Попробуйте изменить поисковый запрос или использовать другие ключевые слова'}
           </p>
+          {currentPage > 1 && (
+            <button
+              type="button"
+              onClick={() => handlePageChange(1)}
+              disabled={isLoading || localQuery !== searchQuery}
+              className="mt-6 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              На первую страницу
+            </button>
+          )}
         </div>
       ) : (
         <div className="shelf-state text-center">
