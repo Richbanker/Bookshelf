@@ -75,7 +75,11 @@ export async function searchBooks(query: string, page: number = 1, maxResults: n
     const response = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query.trim())}&page=${Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1}&limit=${maxResults}`, { signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error('Failed to search books');
     const data = await response.json();
-    return { books: (data.docs ?? []).map((item: { key: string; title: string; author_name?: string[]; cover_i?: number; first_publish_year?: number }) => ({
+    const docs: { key: string; title: string; author_name?: string[]; cover_i?: number; first_publish_year?: number }[] = Array.isArray(data.docs) ? data.docs : [];
+    return { books: docs.filter(item =>
+      item && typeof item.key === 'string' && /^\/works\/OL\d+W$/.test(item.key) &&
+      typeof item.title === 'string' && item.title.trim()
+    ).map(item => ({
       id: `openlibrary:${item.key.split('/').pop()}`,
       title: item.title,
       authors: item.author_name,
