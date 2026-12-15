@@ -88,3 +88,14 @@ test('retry after a detail request failure loads the same book', async ({ page, 
   expect(successfulRequests).toBe(1);
   await expect(page).toHaveURL('/book/retry-book');
 });
+
+test('a broken cover falls back to the placeholder without losing the book details', async ({ page, baseURL }) => {
+  await mockBook(page, baseURL, 'https://www.googleapis.com/books/v1/volumes/broken-cover', 200, {
+    id: 'broken-cover',
+    volumeInfo: { title: 'Книга без доступной обложки', imageLinks: { thumbnail: 'https://example.test/missing.jpg' } },
+  });
+  await page.goto('/book/broken-cover');
+  await expect(page.getByRole('heading', { name: 'Книга без доступной обложки' })).toBeVisible();
+  await expect(page.locator('.shelf-detail-placeholder')).toBeVisible();
+  await expect(page.locator('.shelf-detail-cover img')).toHaveCount(0);
+});
