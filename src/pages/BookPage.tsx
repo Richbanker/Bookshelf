@@ -45,6 +45,7 @@ export default function BookPage() {
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [failedCover, setFailedCover] = useState<string>();
   useEffect(() => {
     let active = true;
     setLoadedBook(null);
@@ -89,8 +90,8 @@ export default function BookPage() {
       <button type="button" onClick={goBack} className="shelf-details-back">← Назад</button>
       <article className="shelf-detail-panel" aria-labelledby="book-detail-title">
         <div className="shelf-detail-cover">
-          {book.imageUrl ? (
-            <img loading="lazy" decoding="async" src={book.imageUrl} alt={book.title} />
+          {book.imageUrl && failedCover !== book.imageUrl ? (
+            <img loading="lazy" decoding="async" src={book.imageUrl} alt={book.title} onError={() => setFailedCover(book.imageUrl)} />
           ) : (
             <div className="shelf-detail-placeholder"><BookOpen size={42} aria-hidden="true" /></div>
           )}
