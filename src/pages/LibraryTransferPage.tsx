@@ -19,8 +19,13 @@ export default function LibraryTransferPage() {
     const link = document.createElement('a');
     link.href = url;
     link.download = 'bookshelf-library.json';
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    document.body.appendChild(link);
+    try {
+      link.click();
+    } finally {
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
   };
 
   const handleImport = async (event: FormEvent<HTMLFormElement>) => {
