@@ -55,7 +55,14 @@ export default function BookPage() {
       return;
     }
     setLoading(true);
-    getBookDetails(id).then((result) => { if (active) setLoadedBook(result); })
+    getBookDetails(id).then((result) => {
+      if (!active) return;
+      if (result.id !== id) {
+        setFailed(true);
+        return;
+      }
+      setLoadedBook(result);
+    })
       .catch(() => { if (active) setFailed(true); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };

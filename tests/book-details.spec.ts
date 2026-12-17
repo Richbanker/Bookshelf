@@ -99,3 +99,15 @@ test('a broken cover falls back to the placeholder without losing the book detai
   await expect(page.locator('.shelf-detail-placeholder')).toBeVisible();
   await expect(page.locator('.shelf-detail-cover img')).toHaveCount(0);
 });
+
+test('unexpected book ID exits loading without displaying another book', async ({ page, baseURL }) => {
+  await mockBook(page, baseURL, 'https://www.googleapis.com/books/v1/volumes/requested-book', 200, {
+    id: 'different-book',
+    volumeInfo: { title: 'Другая книга' },
+  });
+  await page.goto('/book/requested-book');
+  await expect(page.getByRole('heading', { name: 'Не удалось загрузить книгу' })).toBeVisible();
+  await expect(page.getByText('Загрузка книги...')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Другая книга' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Повторить загрузку' })).toBeVisible();
+});
