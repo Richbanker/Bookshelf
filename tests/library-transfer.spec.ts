@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test as baseTest, type BrowserContext, type Page } from '@playwright/test';
 import type { BookWithStatus } from '../src/store/useBookStore';
+import { parseLibraryTransfer } from '../src/utils/libraryTransfer';
 
 const storageKey = 'bookshelf-storage';
 const sourceBooks: BookWithStatus[] = [
@@ -279,4 +280,10 @@ test('imports a UTF-8 JSON file with a byte order mark', async ({ openLibrary })
   await expectImport(page, 1, 0);
   await expect.poll(async () => sortedById(await savedBooks(page)))
     .toEqual(sortedById([recipientBook, sourceBooks[0]]));
+});
+
+
+test('parser accepts a leading UTF-8 BOM without relying on File.text decoding', () => {
+  const contents = '\uFEFF' + JSON.stringify({ version: 1, books: [sourceBooks[0]] });
+  expect(parseLibraryTransfer(contents)).toEqual([sourceBooks[0]]);
 });
