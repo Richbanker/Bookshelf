@@ -270,3 +270,13 @@ test('a stale tab refuses to import until reloading the shared library', async (
   await expect.poll(async () => sortedById(await savedBooks(second)))
     .toEqual(sortedById([recipientBook, savedInFirstTab, transferredInSecondTab]));
 });
+
+
+test('imports a UTF-8 JSON file with a byte order mark', async ({ openLibrary }) => {
+  const page = await openLibrary([recipientBook]);
+  const contents = '\uFEFF' + JSON.stringify({ version: 1, books: [sourceBooks[0]] });
+  await importFile(page, jsonUpload(contents));
+  await expectImport(page, 1, 0);
+  await expect.poll(async () => sortedById(await savedBooks(page)))
+    .toEqual(sortedById([recipientBook, sourceBooks[0]]));
+});
