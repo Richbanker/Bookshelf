@@ -86,7 +86,7 @@ function parseBook(value: unknown, index: number): BookWithStatus {
 export function parseLibraryTransfer(contents: string): BookWithStatus[] {
   let value: unknown;
   try {
-    value = JSON.parse(contents);
+    value = JSON.parse(contents.replace(/^\uFEFF/, ''));
   } catch {
     throw new Error('Файл не содержит корректный JSON.');
   }
