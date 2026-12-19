@@ -415,3 +415,16 @@ test('Open Library ignores malformed work identifiers without losing valid resul
   await expect(page.locator('.book-card')).toHaveCount(1);
   await expect(search.error).toBeHidden();
 });
+
+
+test('valid Google Books results survive malformed entries', async ({ page, baseURL }) => {
+  const search = await openSearch(page, baseURL);
+  const request = await search.submit('Книги');
+  await search.reply(request, {
+    status: 200,
+    json: { totalItems: 4, items: [null, { id: 'broken' }, { id: 'blank', volumeInfo: { title: ' ' } }, { id: 'valid', volumeInfo: { title: 'Корректная книга' } }] },
+  });
+  await expect(page.getByRole('heading', { name: 'Корректная книга' })).toBeVisible();
+  await expect(search.error).toBeHidden();
+  expect(await search.requestCounts()).toEqual({ google: 1, openLibrary: 0 });
+});
