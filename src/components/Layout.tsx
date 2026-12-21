@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ArrowLeftRight, BookOpen, Bookmark, Heart, Search } from 'lucide-react';
 
@@ -11,8 +11,19 @@ const navItems = [
 ];
 
 export default function Layout({ children }: { children: ReactNode }) {
+  const mainRef = useRef<HTMLElement>(null);
   return (
     <div className="bookshelf">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-[#0c2026] focus:p-3 focus:text-white"
+        onClick={(event) => {
+          event.preventDefault();
+          mainRef.current?.focus();
+        }}
+      >
+        Перейти к основному содержимому
+      </a>
       <header className="shelf-header">
         <div className="shelf-header-inner">
           <Link to="/" className="shelf-brand">
@@ -30,7 +41,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </header>
-      <main className="shelf-main">{children}</main>
+      <main id="main-content" ref={mainRef} tabIndex={-1} className="shelf-main">{children}</main>
       <footer className="shelf-footer">
         <div><span className="shelf-footer-name"><BookOpen size={17} aria-hidden="true" /> Bookshelf</span><span>Личная библиотека · Richbanker</span></div>
       </footer>
