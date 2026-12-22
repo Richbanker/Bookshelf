@@ -287,3 +287,32 @@ test('parser accepts a leading UTF-8 BOM without relying on File.text decoding',
   const contents = '\uFEFF' + JSON.stringify({ version: 1, books: [sourceBooks[0]] });
   expect(parseLibraryTransfer(contents)).toEqual([sourceBooks[0]]);
 });
+
+test('enriches matching books without overwriting local metadata or duplicating entries', async ({ openLibrary }) => {
+  const page = await openLibrary([recipientBook]);
+  const incoming: BookWithStatus = {
+    ...recipientBook,
+    title: 'Imported title',
+    authors: ['Imported author'],
+    description: 'Imported description',
+    publisher: 'Imported publisher',
+    addedAt: '2026-02-02T11:01:00.000Z',
+  };
+  const expected = [{
+    ...recipientBook,
+    description: incoming.description,
+    publisher: incoming.publisher,
+  }];
+  await importFile(page, jsonUpload(JSON.stringify({ version: 1, books: [incoming] })));
+  await expectImport(page, 0, 1);
+  await expect(page.getByRole('status')).toContainText('Дополнено метаданными: 1');
+  await expect.poll(() => savedBooks(page)).toEqual(expected);
+
+  await page.reload();
+  await expect(librarySize(page, 1)).toBeVisible();
+  await expect.poll(() => savedBooks(page)).toEqual(expected);
+  await importFile(page, jsonUpload(JSON.stringify({ version: 1, books: [incoming] })));
+  await expectImport(page, 0, 1);
+  await expect(page.getByRole('status')).toContainText('Дополнено метаданными: 0');
+  await expect.poll(() => savedBooks(page)).toEqual(expected);
+});
