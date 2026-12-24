@@ -316,3 +316,21 @@ test('enriches matching books without overwriting local metadata or duplicating 
   await expect(page.getByRole('status')).toContainText('Дополнено метаданными: 0');
   await expect.poll(() => savedBooks(page)).toEqual(expected);
 });
+
+test('rejects an oversized library without changing data and allows a subsequent import', async ({ openLibrary }) => {
+  const page = await openLibrary([recipientBook]);
+  const oversized = {
+    name: 'oversized-library.json',
+    mimeType: 'application/json',
+    buffer: Buffer.alloc(16 * 1024 * 1024 + 1, 32),
+  };
+  await importFile(page, oversized);
+  await expect(page.getByRole('alert')).toHaveText(/файл слишком большой/i);
+  await expect(librarySize(page, 1)).toBeVisible();
+  await expect.poll(() => savedBooks(page)).toEqual([recipientBook]);
+
+  await importFile(page, jsonUpload(JSON.stringify({ version: 1, books: [sourceBooks[0]] })));
+  await expectImport(page, 1, 0);
+  await expect.poll(async () => sortedById(await savedBooks(page)))
+    .toEqual(sortedById([recipientBook, sourceBooks[0]]));
+});
