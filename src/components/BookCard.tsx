@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Heart, BookOpen, Bookmark, Star, Calendar, User } from 'lucide-react';
 import type { Book } from '../store/useBookStore';
 import { useBookStore } from '../store/useBookStore';
@@ -9,6 +9,7 @@ interface BookCardProps {
 }
 
 export default function BookCard({ book }: BookCardProps) {
+  const titleId = useId();
   const [failedCover, setFailedCover] = useState<string>();
   const {
     isBookFavorite,
@@ -94,7 +95,7 @@ export default function BookCard({ book }: BookCardProps) {
       {/* Информация о книге */}
       <div className="book-info">
         <Link to={`/book/${book.id}`} className="block">
-          <h3 className="book-title text-slate-900 line-clamp-2 mb-2">
+          <h3 id={titleId} className="book-title text-slate-900 line-clamp-2 mb-2">
             {book.title}
           </h3>
         </Link>
@@ -153,6 +154,7 @@ export default function BookCard({ book }: BookCardProps) {
           type="button"
           onClick={handleFavoriteToggle}
           aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
+          aria-describedby={titleId}
           aria-pressed={isFavorite}
           title={isFavorite ? 'Убрать из избранного' : 'Добавить в избранное'}
         >
@@ -163,6 +165,7 @@ export default function BookCard({ book }: BookCardProps) {
           type="button"
           onClick={handleReadToggle}
           aria-label={isRead ? "Отметить как непрочитанную" : "Отметить как прочитанную"}
+          aria-describedby={titleId}
           aria-pressed={isRead}
           title={isRead ? 'Отметить как непрочитанную' : 'Отметить как прочитанную'}
         >
@@ -173,6 +176,7 @@ export default function BookCard({ book }: BookCardProps) {
           type="button"
           onClick={handleWantToReadToggle}
           aria-label={isWantToRead ? "Убрать из списка желаний" : "Добавить в список желаний"}
+          aria-describedby={titleId}
           aria-pressed={isWantToRead}
           title={isWantToRead ? 'Убрать из списка желаний' : 'Добавить в список желаний'}
         >
