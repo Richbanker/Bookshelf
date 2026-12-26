@@ -50,7 +50,13 @@ export async function searchBooks(query: string, page: number = 1, maxResults: n
 
     const data: GoogleBooksResponse = await response.json();
     
-    const books: Book[] = (data.items || []).map(item => ({
+    const items = Array.isArray(data.items) ? data.items : [];
+    const validItems = items.filter(item =>
+      item && typeof item.id === 'string' && item.id.trim() &&
+      typeof item.volumeInfo?.title === 'string' && item.volumeInfo.title.trim()
+    );
+    if (items.length > 0 && validItems.length === 0) throw new Error('Invalid Google Books results');
+    const books: Book[] = validItems.map(item => ({
       id: item.id,
       title: item.volumeInfo.title,
       authors: item.volumeInfo.authors,
