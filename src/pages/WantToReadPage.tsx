@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useBookStore } from '../store/useBookStore';
 import BookCard from '../components/BookCard';
 
@@ -37,6 +38,7 @@ export default function WantToReadPage() {
           <p className="text-gray-400">
             Найдите интересные книги на главной странице и добавьте их в список желаний
           </p>
+          <Link to="/" className="mt-4 inline-block text-blue-600 underline">Перейти к поиску книг</Link>
         </div>
       )}
     </div>
