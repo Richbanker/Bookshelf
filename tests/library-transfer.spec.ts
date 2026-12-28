@@ -334,3 +334,28 @@ test('rejects an oversized library without changing data and allows a subsequent
   await expect.poll(async () => sortedById(await savedBooks(page)))
     .toEqual(sortedById([recipientBook, sourceBooks[0]]));
 });
+
+
+test('parser rejects unsafe or malformed metadata links', () => {
+  const fields = ['imageUrl', 'previewLink', 'infoLink'] as const;
+  const invalidLinks = [
+    'javascript:alert(1)',
+    'data:text/html,example',
+    '//example.test/book',
+    'https://user:password@example.test/book',
+    'https://',
+    ' https://example.test/book',
+  ];
+  for (const field of fields) {
+    for (const link of invalidLinks) {
+      const contents = JSON.stringify({ version: 1, books: [{ ...sourceBooks[0], [field]: link }] });
+      expect(() => parseLibraryTransfer(contents), field + ': ' + link).toThrow(field);
+    }
+  }
+});
+
+test('parser preserves valid HTTP and HTTPS metadata links', () => {
+  const book = { ...sourceBooks[0], imageUrl: 'http://example.test/cover.jpg',
+    previewLink: 'https://example.test/preview?q=book', infoLink: 'https://example.test/book#details' };
+  expect(parseLibraryTransfer(JSON.stringify({ version: 1, books: [book] }))).toEqual([book]);
+});
